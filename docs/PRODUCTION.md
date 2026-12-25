@@ -1,0 +1,2 @@
+# Before live operations
+Replace the browser repository with authenticated services and Postgres with row-level permissions. Validate every change server-side. Lock slot and stock rows transactionally. Use idempotent checkout, verified payment provider webhooks and reconciled payout ledgers. Restrict audit trails and define retention, consent and deletion controls. Verify adult status, training, worker protections, product licensing, structural assessments, visitor safety, insurance and overnight permits before launch.

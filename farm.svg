@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 440">
+<defs>
+<linearGradient id="mist"><stop stop-color="#faf1d9"/><stop offset=".32" stop-color="#faf1d9" stop-opacity="0"/></linearGradient>
+<g id="p"><path d="M0 0Q-22 -90 3 -144Q-11 -90 10 0" fill="#483f28"/><g fill="#184938" transform="translate(3 -142)"><path id="l" d="M0 0Q-56 -21 -70 45L-51 22L-49 26L-38 12L-38 19L-22 6Z"/><use href="#l" transform="rotate(48)"/><use href="#l" transform="rotate(92)"/><use href="#l" transform="scale(-1 1)"/><use href="#l" transform="scale(-1 1) rotate(40)"/><use href="#l" transform="scale(-1 1) rotate(76)"/><use href="#l" transform="rotate(-44) scale(.75)"/></g></g>
+<pattern id="grass" width="18" height="17" patternUnits="userSpaceOnUse"><path fill="#fff7ab" opacity=".35" d="M8 17L2 6L8 12L13 0Z"/></pattern></defs>
+<circle cx="483" cy="138" r="80" fill="#f8b541"/>
+<path fill="#e2d4a0" d="M0 220Q150 80 300 155T590 135T800 120V300H0"/>
+<path fill="#9fb383" d="M0 220Q150 130 320 198T620 175T800 160V300H0"/>
+<path fill="#568264" d="M0 220Q130 174 340 225T650 194T800 188V300H0"/>
+<path fill="#295844" d="M0 260Q200 180 410 242Q450 194 510 222Q580 150 640 218Q710 167 760 205V300H0"/>
+<use href="#p" transform="translate(670 245) rotate(9) scale(1.22)"/><use href="#p" transform="translate(630 240) scale(.82)"/><use href="#p" transform="translate(330 245) scale(.57)"/>
+<path fill="#ffedb4" d="M413 248V208L458 179L556 208V248Z"/><path fill="#c98447" d="M475 207H556V248H475Z"/><path fill="#a94626" d="M398 213L443 175H529L572 213H477L443 185L411 213Z"/><path fill="#4c3727" d="M435 248V218H453V248M501 222H518V237H501Z"/>
+<path fill="#ebbe4d" d="M0 247H760V440H0Z"/>
+<path fill="#94a641" d="M0 251Q500 252 760 371V440H0"/>
+<path fill="#527b39" d="M760 252Q400 263 170 440H760"/>
+<path fill="url(#grass)" d="M0 250H760V440H0Z"/>
+<path fill="#ffde88" d="M500 247Q740 275 285 440H387Q739 275 500 247"/>
+<path stroke="#244f35" stroke-width="13" fill="none" d="M790 286Q659 305 477 450M795 331Q730 351 600 450M800 390L717 455M415 314Q230 277 0 286M314 360Q173 325 0 333M218 413Q87 379 0 383"/>
+<path stroke="#324935" stroke-width="3" fill="none" d="M259 91q11 -2 18 8q4 -12 17 -13M305 61q8 -1 14 6q4 -9 14 -10M348 105q8 -1 14 6q4 -9 14 -10"/>
+<path fill="url(#mist)" d="M0 0H760V440H0Z"/></svg>

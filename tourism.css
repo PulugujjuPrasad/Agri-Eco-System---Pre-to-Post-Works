@@ -1,0 +1,155 @@
+.tripList {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(295px, 100%), 1fr));
+  gap: 24px;
+  margin: 26px 0;
+}
+.tripList article {
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  width: 100%;
+  max-width: 470px;
+  margin: 0;
+  box-shadow: 0 5px 20px #2a251409;
+}
+.tripPhoto {
+  aspect-ratio: 1.5;
+  background: url("./photos/trips.webp");
+  background-size: 200% 300%;
+  border-radius: 16px;
+}
+.tripList .tripPhoto {
+  border-radius: 0;
+}
+.tripList .pad {
+  padding: 20px;
+}
+.tripList h3 {
+  font-size: 29px;
+  margin: 16px 0;
+}
+.meta {
+  color: #53645b;
+  font-size: 14px;
+}
+.pair,
+.pills,
+.finder {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+}
+.pills {
+  flex-wrap: wrap;
+  justify-content: start;
+  gap: 7px;
+}
+.trips .pills button,
+.trips .heart,
+.trips .pair button {
+  font-size: 14px;
+  margin: 0;
+  padding: 9px 14px;
+}
+.trips .pills button[aria-pressed="false"] {
+  background: #edece5;
+  color: #263933;
+}
+.trips .pills button:hover {
+  background: #ffd686;
+  color: #222;
+}
+.trips .heart {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  background: #fff;
+  color: #263933;
+  padding: 9px;
+}
+.trips .heart[aria-pressed="true"] {
+  color: #ba4224;
+}
+.trips details {
+  padding: 15px 20px;
+}
+.finder > input[type="search"] {
+  flex: 1;
+  margin: 0;
+}
+.finder details[open] {
+  flex: 2;
+}
+.finder .grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+}
+.itinerary {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 32px;
+  align-items: start;
+  margin-top: 20px;
+}
+.itinerary form,
+.itinerary article {
+  margin: 0;
+}
+.itinerary p {
+  font-size: 15px;
+}
+.bill {
+  border-top: 1px solid #ddd;
+  margin-top: 18px;
+}
+.bill b {
+  float: right;
+}
+.bill h3 {
+  font-size: 22px;
+}
+@media (max-width: 800px) {
+  .itinerary {
+    display: block;
+  }
+  .itinerary form,
+  .itinerary article {
+    margin-top: 24px;
+  }
+  .finder:has(details[open]) {
+    display: block;
+  }
+  .tripList {
+    gap: 15px;
+  }
+  .trips .pills button {
+    padding: 8px 12px;
+  }
+}
+@media (max-width: 600px) {
+  .finder:has(details[open]) .grid {
+    grid-template-columns: 1fr;
+  }
+  .trips .pills {
+    flex-wrap: nowrap;
+    overflow: auto;
+    padding-bottom: 6px;
+  }
+  .trips .pills button {
+    white-space: nowrap;
+  }
+  .trips details {
+    margin: 10px 0;
+    padding: 12px;
+  }
+  .trips .tripList {
+    margin-top: 16px;
+  }
+  .inside:has(.trips) {
+    padding-top: 20px;
+  }
+  .inside:has(.trips) h1 {
+    margin: 20px 0;
+  }
+}

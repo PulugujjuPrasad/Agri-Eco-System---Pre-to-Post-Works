@@ -1,0 +1,79 @@
+.urban .guide {
+  grid-template-columns: 43% 1fr;
+}
+.urban .guide img {
+  object-position: 67% center;
+}
+.urban .guide h2 {
+  margin-top: 16px;
+}
+.tiers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+.inside .tiers button {
+  background: white;
+  border: 1px solid #dddcd0;
+  color: #1b302c;
+  text-align: left;
+  padding: 24px;
+  border-radius: 20px;
+  margin: 0;
+  font-weight: 500;
+}
+.inside .tiers button[aria-pressed="true"],
+.inside .tiers button:hover {
+  background: #f9efd5;
+  border-color: #a77626;
+}
+.tiers p,
+.urban .bill p,
+.gardenJob p,
+.operations p {
+  font-size: 15px;
+}
+.urban .side img {
+  height: 220px;
+}
+.urban .grid,
+.urban .grid label,
+.urban.wizard > div,
+.urban .guide > div {
+  min-width: 0;
+}
+.urban select,
+.urban input {
+  max-width: 100%;
+}
+.gardenJob {
+  padding-block: 12px;
+}
+.gardenJob .bill b,
+.urban .bill b {
+  float: right;
+}
+.gardenJob .bill h3,
+.urban .bill h3 {
+  font-size: 22px;
+}
+@media (max-width: 760px) {
+  .tiers {
+    grid-template-columns: 1fr;
+  }
+  .urban .guide {
+    display: block;
+  }
+  .urban .guide img {
+    min-height: 0;
+    height: 185px;
+  }
+  .urban .grid,
+  .urban .guide .grid {
+    display: block;
+  }
+  .gardenJob form,
+  .gardenJob details {
+    padding: 12px;
+  }
+}
