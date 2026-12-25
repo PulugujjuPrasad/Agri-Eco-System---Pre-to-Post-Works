@@ -1,17 +1,6 @@
-Execution instructions for Codex
-Act as a senior product engineer and UX designer with repository access. Inspect existing files and git status
-first; preserve user changes. If empty, scaffold in the current repo. Create concise AGENTS.md with
-conventions and safe test commands; docs/PRODUCT.md with this specification, docs/PLAN.md with phased
-acceptance criteria, docs/STATUS.md with completed work, decisions, failing tests and next task. Use the repo
-as durable memory, not repeated chat history. Implement the phases in order in this session as far as tools and
-context allow. Run relevant tests after each phase, repair failures, then continue. Read only relevant files; avoid
-dumping large logs, dependencies or generated assets. Before context compaction or stopping, update
-STATUS.md. If a new session starts, read AGENTS.md, STATUS.md and relevant PLAN/PRODUCT sections,
-inspect git diff and resume the first unfinished acceptance criterion. Local edits and disposable tests are
-authorised; external writes and deployment require separate approval. Do not stop at a plan unless blocked by
-permissions.
+# Agri Workforce Ecosystem product specification
 
-Product mandate
+## Product mandate
 Build Agri Ecosystem, a responsive, working, clickable web MVP for Andhra Pradesh and Telangana, with
 Hyderabad and Vijayawada as illustrative pilot markets. Three equal top-level verticals: Agri Workforce, Agri
 Experiences, Agri Urban Workers. This is an operations-led managed services platform, not a brochure. Build
@@ -42,7 +31,6 @@ selector, search, how it works, benefits for farmers/workers/customers, featured
 No fake testimonials or claims. Every visible action must navigate, mutate demo state, open meaningful details,
 or explain an explicitly deferred capability. No dead buttons.
 
-AGRI ECOSYSTEM / CODEX PROMPT
 
 2
 
@@ -79,7 +67,6 @@ and seasonal events. Children only supervised educational participation, not lab
 chemical exposure or unsafe water/animal contact. Overnight stays explicitly require compliance before live
 launch.
 
-AGRI ECOSYSTEM / CODEX PROMPT
 
 3
 
@@ -126,7 +113,6 @@ timeline. Status transitions explicit and validated; prevent double booking, neg
 checkout. Provide cancellation/no-show/replacement/refund flows. Export filtered demo records as CSV;
 printable invoice/receipt clearly marked demo. No real financial settlement.
 
-AGRI ECOSYSTEM / CODEX PROMPT
 
 4
 
@@ -176,7 +162,6 @@ multi-user data and payments need external backend. Final report: files changed,
 observed, known limitations, next phase, deployment instructions. Do not claim deployment unless actually
 verified.
 
-AGRI ECOSYSTEM / CODEX PROMPT
 
 5
 
