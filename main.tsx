@@ -9,6 +9,7 @@ import { HashRouter, Link, useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef } from "react";
 import {
   Tractor,
+  Truck,
   Sun,
   Flower2,
   ArrowUpRight,
@@ -19,6 +20,7 @@ import {
   ArrowRight,
   ArrowLeft,
 } from "lucide-react";
+import identity from "./identity.svg?inline";
 import field from "./photos/field.webp";
 import school from "./photos/school.webp";
 import roof from "./photos/garden.webp";
@@ -72,6 +74,9 @@ import {
   type Role,
 } from "./model";
 import "./style.css";
+import { Assistant, Learn, About, Logistics, Picture } from "./Community";
+import { Sun as Light, Moon } from "lucide-react";
+import "./community.css";
 const nav = [
   "Home",
   "Farm workforce",
@@ -86,12 +91,101 @@ const nav = [
   "About",
   "Contact",
   "Policies",
+  "Agri Logistics",
 ];
 const paths =
-  "home workforce experiences urban shop learn bookings partner help dashboard about contact policies".split(
+  "home workforce experiences urban shop learn bookings partner help dashboard about contact policies logistics".split(
     " ",
   );
 const money = (n: number) => "₹" + n.toLocaleString("en-IN");
+function WorkforceBenefits({
+  s,
+  save,
+}: {
+  s: State;
+  save: (diff: Partial<State>) => void;
+}) {
+  return (
+    <details className="benefits">
+      <summary>Workforce benefits & leadership</summary>
+      <div className="grid">
+        <div>
+          <h3>Work & rewards</h3>
+          <p>
+            Where skills and availability match, earlier enrolment gives workers
+            priority. Planned rewards include work incentives, referral bonuses,
+            merchandise and a share of produce from participating farms.
+          </p>
+        </div>
+        <div>
+          <h3>Insurance & connections</h3>
+          <p>
+            We’re working on insurance options for eligible members. Coverage
+            will depend on the insurer’s terms. Meet nearby growers and fellow
+            workers through your local group.
+          </p>
+        </div>
+        <div>
+          <h3>Choose your leaders</h3>
+          <p>
+            Members elect group, village, cluster and regional leaders to raise
+            concerns about pay, safety and schedules and represent workers at
+            each level.
+          </p>
+          {s.role !== "Rural worker" && (
+            <Link to="/partner">Register as a worker →</Link>
+          )}
+        </div>
+      </div>
+      {s.role === "Rural worker" && (
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            save({
+              ballots: {
+                ...s.ballots,
+                ...(Object.fromEntries(new FormData(e.currentTarget)) as Record<
+                  string,
+                  string
+                >),
+              },
+            });
+          }}
+        >
+          <h3>{s.city} leadership ballot</h3>
+          <div className="grid">
+            {["Group", "Village", "Cluster", "Regional"].map((level) => {
+              const id = s.city + level;
+              return (
+                <label key={id}>
+                  {level} leader
+                  <select
+                    name={id}
+                    defaultValue={s.ballots[id] || ""}
+                    disabled={!!s.ballots[id]}
+                    required
+                  >
+                    <option value="">Choose a representative</option>
+                    {workers
+                      .filter((x) => x.city === s.city)
+                      .map((x) => (
+                        <option key={x.name}>{x.name}</option>
+                      ))}
+                  </select>
+                </label>
+              );
+            })}
+          </div>
+          {s.ballots[s.city + "Group"] ? (
+            <p role="status">Your votes are saved in this browser.</p>
+          ) : (
+            <button>Cast votes</button>
+          )}
+        </form>
+      )}
+    </details>
+  );
+}
 function App() {
   const [s, set] = useState(repo.read),
     [error, warn] = useState("");
@@ -99,6 +193,9 @@ function App() {
     go = useNavigate(),
     p = Math.max(0, paths.indexOf(loc.pathname.slice(1)));
   const { city, role, entries, te } = s;
+  useEffect(() => {
+    document.documentElement.dataset.theme = s.night ? "dark" : "light";
+  }, [s.night]);
   function save(diff: Partial<State>) {
     const next = { ...s, ...diff };
     set(next);
@@ -132,6 +229,7 @@ function App() {
                 "మా గురించి",
                 "సంప్రదించండి",
                 "విధానాలు",
+                "వ్యవసాయ రవాణా",
               ][i]
             : nav[i])}
       </Link>
@@ -153,11 +251,12 @@ function App() {
     advance(0);
     setInfo({});
     find(
-      loc.search.includes("farm=1")
-        ? "Farm produce"
-        : loc.search.includes("garden=1")
-          ? "Garden supplies"
-          : "",
+      new URLSearchParams(loc.search).get("product") ||
+        (loc.search.includes("farm=1")
+          ? "Farm produce"
+          : loc.search.includes("garden=1")
+            ? "Garden supplies"
+            : ""),
     );
     setQueue("All");
 
@@ -374,7 +473,7 @@ function App() {
             ))}
           </details>
         )}
-        <Operations key={"ops-"+role} s={s} save={save} />
+        <Operations key={"ops-" + role} s={s} save={save} />
         {(role === "Farm host" || role === "Admin") && (
           <Host key={role} s={s} save={save} all={all} />
         )}
@@ -485,7 +584,10 @@ function App() {
         x.status !== "Cancelled",
     ).length < 3;
   const [filter, find] = useState("");
-  const matches = (x: string) => x.toLowerCase().includes(filter.toLowerCase());
+  const matches = (x: string) =>
+    x
+      .toLowerCase()
+      .includes(filter.trim().toLowerCase().replace("fertiliz", "fertilis"));
   const searchBox = (
     <label>
       Filter catalogue
@@ -823,145 +925,148 @@ function App() {
   function page() {
     if (p === 1)
       return (
-        <div className="wizard">
-          <div className="side">
-            <img src={field} alt="" />
+        <>
+          <WorkforceBenefits s={s} save={save} />
+          <div className="wizard">
+            <div className="side">
+              <img src={field} alt="" />
+              <div>
+                <h3>Request a field crew</h3>
+                <p>{city} · One day</p>
+                {["Work & location", "Pay & facilities", "Review request"].map(
+                  (x, i) => (
+                    <div className={i === step ? "current" : ""} key={x}>
+                      {i < step ? "✓" : i + 1}　{x}
+                    </div>
+                  ),
+                )}
+              </div>
+            </div>
             <div>
-              <h3>Request a field crew</h3>
-              <p>{city} · One day</p>
-              {["Work & location", "Pay & facilities", "Review request"].map(
-                (x, i) => (
-                  <div className={i === step ? "current" : ""} key={x}>
-                    {i < step ? "✓" : i + 1}　{x}
-                  </div>
-                ),
-              )}
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  if (step < 2) {
+                    const info = Object.fromEntries(
+                      new FormData(e.currentTarget),
+                    ) as Record<string, string>;
+                    setInfo({ ...infoState, ...info });
+                    advance(step + 1);
+                    window.scrollTo(0, 0);
+                    return;
+                  }
+                  if (n > available.length || date < today()) {
+                    advance(0);
+                    return;
+                  }
+                  create("Workforce", task, amount, "Requested", {
+                    n,
+                    wage: w,
+                    details:
+                      Object.entries(infoState)
+                        .filter(([, v]) => v)
+                        .map(([k, v]) => k + " • " + v)
+                        .join(" · ") +
+                      " · Transport " +
+                      (t ? "included" : "not included") +
+                      " · Meals " +
+                      (m ? "included" : "not included"),
+                  });
+                }}
+              >
+                <small>Step {step + 1} of 3</small>
+                <div hidden={step !== 0}>
+                  <fieldset disabled={step !== 0}>
+                    <h2>Where do you need help?</h2>
+                    {fields("District|Mandal|Village|Crop or livestock")}
+                    <div className="grid">
+                      {select("Task", tasks, task, pick)}
+                      {when}
+                      {num("Workers", n, count, 1, available.length)}
+                      <label>
+                        Shift
+                        <select name="Shift">
+                          <option>7 am – 3 pm</option>
+                          <option>8 am – 4 pm</option>
+                          <option>9 am – 5 pm</option>
+                        </select>
+                      </label>
+                    </div>
+                    <p>
+                      {available.length} workers available in {city} for this
+                      date.
+                      {n > available.length
+                        ? " Choose another day or a smaller crew."
+                        : ""}
+                    </p>
+                  </fieldset>
+                </div>
+                <div hidden={step !== 1}>
+                  <fieldset disabled={step !== 1}>
+                    <h2>Set the working terms</h2>
+                    {num("Daily wage per worker (₹)", w, wage)}
+                    {fields(
+                      "Water & rest facilities|Protective equipment|Additional skills (optional)|Notes (optional)",
+                    )}
+                    {check("Add transport · ₹100 per person", t, ride)}
+                    {check("Add meals · ₹60 per person", m, meal)}
+                    <p>
+                      Adult workers only. Machinery requires a verified
+                      operator. Chemical handling is excluded.
+                    </p>
+                  </fieldset>
+                </div>
+                {step === 2 && (
+                  <>
+                    <h2>Review your request</h2>
+                    <h3>
+                      {task} · {date}
+                    </h3>
+                    {Object.entries(infoState)
+                      .filter(([, v]) => v)
+                      .map(([k, v]) => (
+                        <p key={k}>
+                          {k} · {v}
+                        </p>
+                      ))}
+                    <hr />
+                    <p>
+                      {n} × {money(w)} in wages · {money(n * w)}
+                    </p>
+                    <p>Coordination · {money(n * 75)}</p>
+                    <p>
+                      Transport · {money(t ? n * 100 : 0)}　 Meals ·{" "}
+                      {money(m ? n * 60 : 0)}
+                    </p>
+                    <h3>Total {money(amount)}</h3>
+                    <p>
+                      Workers receive the full wage. A coordinator will match
+                      your request with an available crew.
+                    </p>
+                  </>
+                )}
+                {step > 0 && (
+                  <button
+                    type="button"
+                    className="back"
+                    onClick={() => advance(step - 1)}
+                  >
+                    Back
+                  </button>
+                )}
+                <button type="submit">
+                  {["Continue", "Review request", "Request crew"][step]}{" "}
+                  <ArrowRight size={17} />
+                </button>
+              </form>
+              <details>
+                <summary>Looking for work or equipment?</summary>
+                <p>{link(7, "Register as a worker")}</p>
+                {link(8, "Equipment rental or farm contract enquiry")}
+              </details>
             </div>
           </div>
-          <div>
-            <form
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (step < 2) {
-                  const info = Object.fromEntries(
-                    new FormData(e.currentTarget),
-                  ) as Record<string, string>;
-                  setInfo({ ...infoState, ...info });
-                  advance(step + 1);
-                  window.scrollTo(0, 0);
-                  return;
-                }
-                if (n > available.length || date < today()) {
-                  advance(0);
-                  return;
-                }
-                create("Workforce", task, amount, "Requested", {
-                  n,
-                  wage: w,
-                  details:
-                    Object.entries(infoState)
-                      .filter(([, v]) => v)
-                      .map(([k, v]) => k + " • " + v)
-                      .join(" · ") +
-                    " · Transport " +
-                    (t ? "included" : "not included") +
-                    " · Meals " +
-                    (m ? "included" : "not included"),
-                });
-              }}
-            >
-              <small>Step {step + 1} of 3</small>
-              <div hidden={step !== 0}>
-                <fieldset disabled={step !== 0}>
-                  <h2>Where do you need help?</h2>
-                  {fields("District|Mandal|Village|Crop or livestock")}
-                  <div className="grid">
-                    {select("Task", tasks, task, pick)}
-                    {when}
-                    {num("Workers", n, count, 1, available.length)}
-                    <label>
-                      Shift
-                      <select name="Shift">
-                        <option>7 am – 3 pm</option>
-                        <option>8 am – 4 pm</option>
-                        <option>9 am – 5 pm</option>
-                      </select>
-                    </label>
-                  </div>
-                  <p>
-                    {available.length} workers available in {city} for this
-                    date.
-                    {n > available.length
-                      ? " Choose another day or a smaller crew."
-                      : ""}
-                  </p>
-                </fieldset>
-              </div>
-              <div hidden={step !== 1}>
-                <fieldset disabled={step !== 1}>
-                  <h2>Set the working terms</h2>
-                  {num("Daily wage per worker (₹)", w, wage)}
-                  {fields(
-                    "Water & rest facilities|Protective equipment|Additional skills (optional)|Notes (optional)",
-                  )}
-                  {check("Add transport · ₹100 per person", t, ride)}
-                  {check("Add meals · ₹60 per person", m, meal)}
-                  <p>
-                    Adult workers only. Machinery requires a verified operator.
-                    Chemical handling is excluded.
-                  </p>
-                </fieldset>
-              </div>
-              {step === 2 && (
-                <>
-                  <h2>Review your request</h2>
-                  <h3>
-                    {task} · {date}
-                  </h3>
-                  {Object.entries(infoState)
-                    .filter(([, v]) => v)
-                    .map(([k, v]) => (
-                      <p key={k}>
-                        {k} · {v}
-                      </p>
-                    ))}
-                  <hr />
-                  <p>
-                    {n} × {money(w)} in wages · {money(n * w)}
-                  </p>
-                  <p>Coordination · {money(n * 75)}</p>
-                  <p>
-                    Transport · {money(t ? n * 100 : 0)}　 Meals ·{" "}
-                    {money(m ? n * 60 : 0)}
-                  </p>
-                  <h3>Total {money(amount)}</h3>
-                  <p>
-                    Workers receive the full wage. A coordinator will match your
-                    request with an available crew.
-                  </p>
-                </>
-              )}
-              {step > 0 && (
-                <button
-                  type="button"
-                  className="back"
-                  onClick={() => advance(step - 1)}
-                >
-                  Back
-                </button>
-              )}
-              <button type="submit">
-                {["Continue", "Review request", "Request crew"][step]}{" "}
-                <ArrowRight size={17} />
-              </button>
-            </form>
-            <details>
-              <summary>Looking for work or equipment?</summary>
-              <p>{link(7, "Register as a worker")}</p>
-              {link(8, "Equipment rental or farm contract enquiry")}
-            </details>
-          </div>
-        </div>
+        </>
       );
     if (p === 6 || p === 9)
       return (
@@ -977,6 +1082,9 @@ function App() {
                   ]
                 }
               </h2>
+              {role === "Rural worker" && (
+                <WorkforceBenefits s={s} save={save} />
+              )}
               {role === "Rural worker" &&
                 workers
                   .filter((x) => x.city === city)
@@ -1000,16 +1108,49 @@ function App() {
         </>
       );
     /* more */
-    if (p === 4)
+    if (p === 4) {
+      const inputs = ["Biofertilisers", "Bio-nutrients", "Organic inputs"];
+      const inputCategory = "Biofertilisers & nutrients";
+      const matchingProducts = goods.filter((x) => {
+        if (inputs.includes(filter)) return x.supplier === filter;
+        if (filter === inputCategory) return inputs.includes(x.supplier);
+        const garden = supplies.includes(x) && x.supplier !== "Farm equipment";
+        return matches(
+          [x.name, x.supplier, garden ? "Garden supplies" : ""].join(" "),
+        );
+      });
       return (
         <>
+          <div className="shopBanners">
+            {["Farm equipment", inputCategory].map((x, i) => (
+              <button key={x} onClick={() => find(x)}>
+                <Picture index={8 + i} />
+                <span>
+                  {x} <ArrowUpRight size={18} />
+                </span>
+              </button>
+            ))}
+          </div>
           {searchBox}
-          <button
-            className="back"
-            onClick={() => find(filter ? "" : "Farm produce")}
-          >
-            {filter ? "All products" : "Farm produce"}
-          </button>
+          <div className="shopFilters">
+            {[
+              "All products",
+
+              "Biofertilisers",
+              "Bio-nutrients",
+              "Organic inputs",
+              "Garden supplies",
+              "Farm produce",
+            ].map((label, i) => (
+              <button
+                key={label}
+                className={filter === (i ? label : "") ? "" : "back"}
+                onClick={() => find(i ? label : "")}
+              >
+                {label}
+              </button>
+            ))}
+          </div>{" "}
           <article>
             <h2>Cart · {money(total)}</h2>
             {basket.length ? (
@@ -1056,50 +1197,48 @@ function App() {
             )}
           </article>
           <div className="grid">
-            {goods
-              .filter((x) =>
-                matches(
-                  x.name +
-                    " " +
-                    x.supplier +
-                    (supplies.includes(x) ? " Garden supplies" : ""),
-                ),
-              )
-              .map((x) => (
-                <article key={x.name}>
-                  <small>{x.supplier}</small>
-                  <h3>{x.name}</h3>
-                  {x.restricted ? (
-                    <>
-                      <p>
-                        Enquiry only · Licence and label checks required where
-                        applicable.
-                      </p>
-                      {link(8, "Enquire")}
-                    </>
-                  ) : (
-                    <>
-                      <p>
-                        {money(x.price)} per pack · {availableStock(x.name)}{" "}
-                        left
-                      </p>
-                      <button
-                        disabled={
-                          availableStock(x.name) <= (s.cart[x.name] || 0)
-                        }
-                        onClick={() =>
-                          quantity(x.name, (s.cart[x.name] || 0) + 1)
-                        }
-                      >
-                        Add to cart
-                      </button>
-                    </>
-                  )}
-                </article>
-              ))}
+            {!matchingProducts.length && (
+              <p>
+                No products match your search.{" "}
+                <button className="back" onClick={() => find("")}>
+                  Clear search
+                </button>
+              </p>
+            )}
+            {matchingProducts.map((x) => (
+              <article key={x.name}>
+                <small>{x.supplier}</small>
+                <h3>{x.name}</h3>
+                {x.restricted ? (
+                  <>
+                    <p>
+                      {money(x.price)} · Enquiry only · Licence and label checks
+                      required where applicable.
+                    </p>
+                    {link(8, "Enquire")}
+                  </>
+                ) : (
+                  <>
+                    <p>
+                      {money(x.price)} each · {availableStock(x.name)} left
+                    </p>
+                    <button
+                      disabled={availableStock(x.name) <= (s.cart[x.name] || 0)}
+                      onClick={() =>
+                        quantity(x.name, (s.cart[x.name] || 0) + 1)
+                      }
+                    >
+                      Add to cart{" "}
+                      {s.cart[x.name] ? "· " + s.cart[x.name] + " in cart" : ""}
+                    </button>
+                  </>
+                )}
+              </article>
+            ))}
           </div>
         </>
       );
+    }
     if (p === 7)
       return form(
         <>
@@ -1154,35 +1293,9 @@ function App() {
             date: today(),
           }),
       );
-    if (p === 5)
-      return (
-        <>
-          {[
-            "Worker academy|Agree wages and breaks before accepting. Check protective gear and stop if conditions change.",
-            "Urban gardening|Record sunlight for a week before choosing crops.",
-            "Farm education|Use a buddy system. Keep children on supervised walking paths.",
-            "Irrigation|Inspect lines for leaks and blocked outlets before watering.",
-            "Composting|Alternate dry leaves and vegetable scraps. Keep the pile aerated.",
-            "Soil & water|Use a qualified testing lab before choosing amendments.",
-            "Welfare|Report unsafe work or unpaid wages with the booking ID through Help.",
-          ].map((x) => (
-            <details key={x}>
-              <summary>{x.split("|")[0]}</summary>
-              {x.split("|")[1]}
-            </details>
-          ))}
-          {link(8)}
-        </>
-      );
-    if (p === 10)
-      return (
-        <p>
-          Agri Ecosystem connects growers, visitors and households in two
-          regions across Andhra Pradesh and Telangana. Farmers can arrange a
-          crew, families can visit a farm and city residents can find help with
-          their gardens.
-        </p>
-      );
+    if (p === 5) return <Learn />;
+    if (p === 10) return <About />;
+    if (p === 13) return <Logistics />;
     if (p === 12)
       return (
         <p>
@@ -1192,7 +1305,7 @@ function App() {
           financial information.
         </p>
       );
-    if (p === 3) return <Garden key={city} s={s} book={create} />;
+    if (p === 3) return <Garden key={city} save={save} s={s} book={create} />;
     if (p === 2)
       return (
         <Tourism
@@ -1259,16 +1372,25 @@ function App() {
             </div>
           </div>
         </div>
+        <h2 className="connected">Connected services</h2>
         <div className="services">
-          {stories.map(({ icon: Icon, label, desc }, i) => (
-            <Link to={"/" + paths[i + 1]} key={i}>
+          {[
+            ...stories,
+            { label: "Agri Logistics", desc: "B2B · Coming soon", icon: Truck },
+          ].map(({ icon: Icon, label, desc }, i) => (
+            <Link to={"/" + paths[i === 3 ? 13 : i + 1]} key={i}>
               <span>
                 <Icon size={29} strokeWidth={1.6} />
               </span>
               <div>
                 <b>
                   {te
-                    ? ["వ్యవసాయ పనులు", "వ్యవసాయ అనుభవాలు", "పట్టణ తోటలు"][i]
+                    ? [
+                        "వ్యవసాయ పనులు",
+                        "వ్యవసాయ అనుభవాలు",
+                        "పట్టణ తోటలు",
+                        "వ్యవసాయ రవాణా",
+                      ][i]
                     : label}
                 </b>
                 <div>{desc}</div>
@@ -1288,20 +1410,10 @@ function App() {
         }}
       >
         <Link className="brand" to="/home">
-          <svg width="39" height="39" viewBox="0 0 42 42" aria-hidden="true">
-            <circle cx="21" cy="12" r="10" fill="#f4a831" />
-            <path
-              d="M1 14Q23 16 32 37Q8 45 1 14M40 15Q29 15 22 21L27 26Q32 21 40 21M30 29L34 35Q40 29 40 24Z"
-              fill="#244e43"
-            />
-            <path
-              d="M4 18Q18 24 24 39"
-              fill="none"
-              stroke="white"
-              strokeWidth="2"
-            />
-          </svg>
-          Agri Ecosystem
+          <img width="46" height="46" src={identity} alt="" />
+          <span>
+            Agri Workforce <em>Ecosystem</em>
+          </span>
         </Link>
         <nav>
           <button
@@ -1324,6 +1436,14 @@ function App() {
           <ChevronDown size={15} />
         </button>
         <button
+          className="theme"
+          aria-label={s.night ? "Light mode" : "Night mode"}
+          onClick={() => save({ night: !s.night })}
+        >
+          {s.night ? <Light size={21} /> : <Moon size={21} />}
+        </button>
+        <Assistant te={te} />
+        <button
           className="account"
           aria-label="Account and menu"
           aria-expanded={panel === "account"}
@@ -1335,8 +1455,17 @@ function App() {
         {panel && (
           <>
             <div className="scrim" onClick={() => menu("")} />
-            <div className={"pop " + panel}>
-              {panel === "services" && [1, 2, 3].map((i) => link(i))}
+            <div
+              className={
+                "pop " +
+                (panel === "account"
+                  ? "settings"
+                  : panel === "services"
+                    ? "serviceMenu"
+                    : panel)
+              }
+            >
+              {panel === "services" && [1, 2, 3, 13].map((i) => link(i))}
               {panel === "city" &&
                 cities.map((x) => (
                   <button
@@ -1353,7 +1482,7 @@ function App() {
               {panel === "account" && (
                 <>
                   <div className="mobileNav">
-                    {[1, 2, 3, 4, 5, 10].map((i) => link(i))}
+                    {[1, 2, 3, 13, 4, 5, 10].map((i) => link(i))}
                   </div>
                   {[6, 9, 7, 8].map((i) => link(i))}
                   {select("Switch role", roles, role, (x) => {
@@ -1390,12 +1519,13 @@ function App() {
         )}
         {page()}
       </main>
+
       <footer>
-        {[7, 8, 11, 12].map((i) => link(i))}
+        {[13, 7, 8, 11, 12].map((i) => link(i))}
         <p>
-          Agri Ecosystem is a prototype. Profiles, availability, prices and
-          metrics are illustrative. No real bookings, messages or payments are
-          processed.
+          Agri Workforce Ecosystem is a prototype. Profiles, availability,
+          prices and metrics are illustrative. No real bookings, messages or
+          payments are processed.
         </p>
       </footer>
     </>

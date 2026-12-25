@@ -77,3 +77,15 @@
     padding: 12px;
   }
 }
+.urban form.gardenLocation {
+  min-width: 0;
+  margin: 0;
+  padding: clamp(18px, 2.5vw, 36px);
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.urban .gardenLocation .grid {
+  grid-template-columns: 1fr 1fr;
+  gap: 0 16px;
+}

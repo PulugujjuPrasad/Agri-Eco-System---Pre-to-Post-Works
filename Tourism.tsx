@@ -23,7 +23,31 @@ import {
 import "./tourism.css";
 const rs = (x: number) => "₹" + x.toLocaleString("en-IN");
 type Props = { s: State; save: (v: Partial<State>) => void; all: Trip[] };
+import hills from "./photos/hills.webp";
+import fields from "./photos/fields.webp";
+import festival from "./photos/festival.webp";
+import flowers from "./photos/flowers.webp";
+import study from "./photos/study.webp";
+import business from "./photos/business.webp";
+const photos: Record<string, string> = {
+  "Araku millet traditions": fields,
+  "Hill farms of Paderu": hills,
+  "Sankranti & Kanuma harvest day": festival,
+  "Bathukamma flower walk": flowers,
+  "Student field classroom": study,
+  "Grower to buyer field visit": business,
+};
 function Photo({ t }: { t: Trip }) {
+  if (photos[t.name])
+    return (
+      <img
+        className="tripPhoto"
+        alt=""
+        src={photos[t.name]}
+        loading="lazy"
+        style={{ width: "100%", objectFit: "cover", display: "block" }}
+      />
+    );
   return (
     <div
       role="img"
@@ -148,6 +172,8 @@ export function Tourism({
     [bus, transport] = useState(false),
     [kit, kits] = useState(false),
     [group, type] = useState("Individual or family"),
+    [organisation, setOrganisation] = useState(""),
+    [goal, setGoal] = useState(""),
     [needs, notes] = useState(""),
     [copied, copy] = useState(""),
     [consent, agree] = useState(false);
@@ -174,6 +200,17 @@ export function Tourism({
     );
   function open(name: string) {
     pick(name);
+    const chosen = available.find((x) => x.name === name);
+    type(
+      chosen?.category === "Student experiences"
+        ? "Student group"
+        : chosen?.category === "B2B visits"
+          ? "B2B booking"
+          : "Individual or family",
+    );
+    setOrganisation("");
+    setGoal("");
+    notes("");
     next(false);
     copy("");
     agree(false);
@@ -244,7 +281,7 @@ export function Tourism({
           ))}
         </div>
         <details>
-          <summary>Seasonal calendar & visitor club</summary>
+          <summary>Farm visit subscription club & seasonal calendar</summary>
           <p>
             Choose an interest to see matching farms first. Your favourites stay
             in this browser.
@@ -255,9 +292,30 @@ export function Tourism({
             value={s.interests || "All"}
             on={(x) => save({ interests: x })}
           />
-          <button onClick={() => save({ member: !s.member })}>
-            {s.member ? "Leave visitor club" : "Join free visitor club"}
-          </button>
+          <p>
+            Subscribe free for 90 days and save 10% on admission for visits
+            during your membership. Transport and kits are separate. Renew
+            manually at the end of each season.
+          </p>
+          {s.member && s.clubUntil >= today() ? (
+            <>
+              <p role="status">
+                Member through {s.clubUntil} · 10% off admission
+              </p>
+              <button onClick={() => save({ member: false, clubUntil: "" })}>
+                End subscription
+              </button>
+            </>
+          ) : (
+            <button
+              onClick={() => save({ member: true, clubUntil: today(89) })}
+            >
+              {s.clubUntil
+                ? "Renew free subscription"
+                : "Join free visitor club"}
+            </button>
+          )}
+          <h3>Seasonal calendar</h3>
           {calendar.map((x) => (
             <p key={x}>{x}</p>
           ))}
@@ -328,13 +386,28 @@ export function Tourism({
       child,
       travel,
       materials,
-      total,
+      total: subtotal,
     } = estimate(t.price, adults, kids, bus, kit),
+    discount =
+      s.member && date && date <= s.clubUntil
+        ? Math.round((subtotal - travel - materials) * 0.1)
+        : 0,
+    total = subtotal - discount,
+    institution = [
+      "Student group",
+      "B2B booking",
+      "School",
+      "College",
+      "Corporate",
+    ].includes(group),
     large = n > left;
   const details = [
     t.farm,
     t.place,
     group,
+    institution && organisation.trim(),
+    institution && goal.trim(),
+    discount && "Club saving " + rs(discount),
     adults + " adults",
     kids + " children",
     "Transport " + rs(travel),
@@ -369,6 +442,11 @@ export function Tourism({
       <p>
         Learning kits <b>{rs(materials)}</b>
       </p>
+      {discount > 0 && (
+        <p>
+          Club saving (10%) <b>−{rs(discount)}</b>
+        </p>
+      )}
       <h3>
         Estimated total <b>{rs(total)}</b>
       </h3>
@@ -486,12 +564,37 @@ export function Tourism({
               on={type}
               items={[
                 "Individual or family",
+                "Student group",
+                "B2B booking",
                 "School",
                 "College",
                 "Corporate",
                 "Community group",
               ]}
             />
+            {institution && (
+              <>
+                <label>
+                  {group === "B2B booking" || group === "Corporate"
+                    ? "Organisation"
+                    : "School or college"}
+                  <input
+                    required
+                    pattern=".*\S.*"
+                    value={organisation}
+                    onChange={(e) => setOrganisation(e.target.value)}
+                  />
+                </label>
+                <label>
+                  Visit objectives
+                  <input
+                    value={goal}
+                    onChange={(e) => setGoal(e.target.value)}
+                    placeholder="What would your group like to explore?"
+                  />
+                </label>
+              </>
+            )}
             <label>
               Visit date
               <input

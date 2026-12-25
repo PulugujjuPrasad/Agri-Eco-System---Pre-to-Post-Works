@@ -22,7 +22,7 @@ export const spaces = [
   "Sericulture",
 ];
 export const zones = (city: string) =>
-  city === "Hyderabad" ? ["Madhapur", "Kondapur"] : ["Benz Circle", "Patamata"];
+  city === "Telangana" ? ["Madhapur", "Kondapur"] : ["Benz Circle", "Patamata"];
 export const windows = [
   "Morning · 8–10 am",
   "Midday · 11 am–1 pm",
@@ -153,7 +153,7 @@ export const gardeners: Gardener[] = [
   "Manoj",
 ].map((name, i) => ({
   name,
-  city: i < 3 ? "Hyderabad" : "Vijayawada",
+  city: i < 3 ? "Telangana" : "Andhra Pradesh",
   skills: [
     ["Edible", "Ornamental"],
     ["Edible", "Irrigation", "Installation", "Assessment"],

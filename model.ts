@@ -10,7 +10,7 @@ export const roles = [
   "Admin",
 ] as const;
 export type Role = (typeof roles)[number];
-export const cities = ["Hyderabad", "Vijayawada"];
+export const cities = ["Telangana", "Andhra Pradesh"];
 export const tasks =
   "Sowing,Nursery,Transplantation,Weeding,Irrigation,Pruning,Harvesting,Grading,Packing,Livestock care,Pond support,Machinery".split(
     ",",
@@ -79,7 +79,7 @@ export const services =
   "Terrace,Balcony,Kitchen garden,Community garden,Urban orchard,Floriculture,Landscaping,Vertical garden,Leafy greens,Vegetables,Herbs,Fruits,Nursery,Microgreens,Hydroponics,Mushrooms,Composting,Sericulture".split(
     ",",
   );
-export const goods =
+const originalGoods =
   "Seeds,Seedlings,Fruit plants,Grow bags,Pots,Cocopeat,Compost,Potting media,Vermicompost,Tools,Pruners,Sprayers,Drip irrigation,Timers,Shade nets,Compost bins,Soil & water testing,Fresh mangoes,Perlite,Moisture meter,Watering can,Trellis,Gloves,Drainage trays,Drip connectors,Equipment rental,Azotobacter,Azospirillum,PSB,Mycorrhiza,Micronutrients,Crop nutrition,Biological crop protection"
     .split(",")
     .map((name, i) => ({
@@ -88,6 +88,67 @@ export const goods =
       supplier: ["Field Co", "Leaf Works", "Sun Supply"][i % 3],
       restricted: i >= 25,
     }));
+const equipment: Record<string, number> = {
+  Sickle: 249,
+  "Hand hoe": 329,
+  Spade: 549,
+  Pickaxe: 699,
+  "Garden rake": 399,
+  "Harvest basket": 189,
+  "Seed dibber": 129,
+  "Weeding fork": 199,
+  "Grafting knife": 299,
+  Wheelbarrow: 2899,
+  "Manual seed drill": 1699,
+  "Harvest shears": 349,
+  "Hand cultivator": 269,
+  Tarpaulin: 899,
+  Gumboots: 649,
+};
+function products(
+  items: Record<string, number>,
+  supplier: string,
+  restricted = false,
+) {
+  return Object.entries(items).map(([name, price]) => ({
+    name,
+    price,
+    supplier,
+    restricted,
+  }));
+}
+export const goods = [
+  originalGoods[0],
+  ...products(equipment, "Farm equipment"),
+  ...products({ "Composted cow dung · 5 kg": 149 }, "Organic inputs"),
+  ...products(
+    {
+      "Calcium supplement · 500 g": 210,
+      "Zinc supplement · 250 g": 145,
+      "Magnesium supplement · 500 g": 165,
+      "Seaweed extract · 500 ml": 290,
+    },
+    "Bio-nutrients",
+    true,
+  ),
+  ...products(
+    {
+      Rhizobium: 180,
+      "Jeevamrutham · 5 L": 250,
+      "Potassium mobilising bacteria": 210,
+      "Zinc solubilising bacteria": 195,
+    },
+    "Biofertilisers",
+    true,
+  ),
+  ...originalGoods
+    .slice(1)
+    .map((x) =>
+      ["Azotobacter", "Azospirillum", "PSB", "Mycorrhiza"].includes(x.name)
+        ? { ...x, supplier: "Biofertilisers" }
+        : x,
+    ),
+];
 export type Status =
   | "Requested"
   | "Assigned"
@@ -129,8 +190,11 @@ export const seed = () => ({
   activeGardener: "Sita",
   purchases: [] as Purchase[],
   hiddenOffers: [] as string[],
+  night: false,
   listings: [] as Trip[],
   member: false,
+  clubUntil: "",
+  ballots: {} as Record<string, string>,
   interests: "",
   saved: [] as string[],
   city: cities[0],
@@ -156,8 +220,28 @@ export const repo: Repository = {
         s.cart &&
         s.checks &&
         roles.includes(s.role)
-      )
-        return { ...seed(), ...s };
+      ) {
+        const state: State = { ...seed(), ...s };
+        const region = (city: string) =>
+          city === "Hyderabad"
+            ? cities[0]
+            : city === "Vijayawada"
+              ? cities[1]
+              : city;
+        state.city = region(state.city);
+        state.cart = Object.fromEntries(
+          Object.entries(state.cart).filter(
+            ([name]) =>
+              goods.some((x) => x.name === name && !x.restricted) ||
+              [...trips, ...state.listings].some(
+                (x) => x.produce + " · " + x.name === name,
+              ),
+          ),
+        );
+        for (const row of [...state.entries, ...state.gardeners])
+          row.city = region(row.city);
+        return state;
+      }
     } catch {
       return seed();
     }
@@ -253,6 +337,11 @@ export const categories = [
   "Rural tourism",
   "Sericulture",
   "Aquaculture",
+  "Tribal agriculture",
+  "Hill agriculture",
+  "Telugu festivals",
+  "Student experiences",
+  "B2B visits",
 ];
 export const durations = ["Short visit", "Half day", "Full day", "Overnight"];
 export const calendar = [
@@ -378,7 +467,7 @@ export const trips = [
         "Vikarabad, TS",
         "Siddipet, TS",
         "Krishna, AP",
-        "Hyderabad, TS",
+        "Telangana",
       ][i],
       [0, 1, 0, 3, 1, 4][i],
       t.price,
@@ -419,6 +508,90 @@ export const trips = [
     "Lunch and refreshments",
     calendar[6],
     5,
+  ),
+  trip(
+    "Araku millet traditions",
+    "Araku, AP",
+    6,
+    950,
+    1,
+    2,
+    "Join a local tribal grower for a guided walk through mixed millet fields. Hear how families save seed and ask before photographing people or homes.",
+    "Millet lunch",
+    "Kharif · Jun–Oct",
+    6,
+  ),
+  trip(
+    "Hill farms of Paderu",
+    "Paderu, AP",
+    7,
+    1199,
+    2,
+    5,
+    "Walk the hillside with a grower to see how shade trees and contour planting protect soil on slopes. Wear shoes with a good grip.",
+    "Lunch and tea",
+    "Oct–Feb",
+    7,
+  ),
+  trip(
+    "Sankranti & Kanuma harvest day",
+    "West Godavari, AP",
+    8,
+    899,
+    1,
+    0,
+    "Celebrate the paddy harvest with village hosts. Make a muggu, hear why families honour cattle on Kanuma and share freshly prepared pongali.",
+    "Pongali and lunch",
+    "January · Sankranti",
+    8,
+  ),
+  trip(
+    "Ugadi at the orchard",
+    "Krishna, AP",
+    8,
+    749,
+    1,
+    1,
+    "Welcome the Telugu new year with a mango orchard walk. Learn where the six tastes of Ugadi pachadi come from and join a village tasting.",
+    "Ugadi pachadi and lunch",
+    "March–April · Ugadi",
+    9,
+  ),
+  trip(
+    "Bathukamma flower walk",
+    "Warangal, Telangana",
+    8,
+    699,
+    1,
+    5,
+    "Explore seasonal flowers with village hosts and join a Bathukamma flower arrangement before sunset.",
+    "Local snacks",
+    "September–October · Bathukamma",
+    10,
+  ),
+  trip(
+    "Student field classroom",
+    "Medak, Telangana",
+    9,
+    449,
+    1,
+    5,
+    "Map a vegetable crop from seed to market, sketch irrigation routes and compare observations with a farmer. Groups of minors need adult supervision.",
+    "Lunch and drinking water",
+    "School term",
+    11,
+  ),
+  trip(
+    "Grower to buyer field visit",
+    "Guntur, AP",
+    10,
+    1499,
+    2,
+    5,
+    "Bring a procurement or retail team to meet growers, review grading and packing, and map the journey to a collection centre.",
+    "Lunch and refreshments",
+    "By arrangement",
+    12,
   ),
 ];
 export function estimate(

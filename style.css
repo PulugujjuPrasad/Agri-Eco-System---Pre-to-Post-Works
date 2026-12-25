@@ -380,14 +380,14 @@ header .account {
   overflow: auto;
   z-index: 2;
 }
-.pop.services {
+.pop.serviceMenu {
   left: 34%;
   display: block;
   padding: 18px;
 }
 .pop a,
 .pop button,
-.pop.services a {
+.pop.serviceMenu a {
   display: block;
   padding: 9px;
   text-align: left;

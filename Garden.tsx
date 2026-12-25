@@ -2,7 +2,14 @@ import { useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, CalendarDays, Leaf, MapPin } from "lucide-react";
 import roof from "./photos/garden.webp";
-import { today, goods, type State, type Entry, type Status } from "./model";
+import {
+  cities,
+  today,
+  goods,
+  type State,
+  type Entry,
+  type Status,
+} from "./model";
 import {
   spaces,
   offers,
@@ -115,9 +122,9 @@ function Photo({ label = "Optional photo" }: { label?: string }) {
 }
 export function Garden({
   s,
+  save,
   book,
-}: {
-  s: State;
+}: Props & {
   book: (
     kind: string,
     name: string,
@@ -130,6 +137,13 @@ export function Garden({
   const [stage, step] = useState(0),
     [space, setSpace] = useState(spaces[0]),
     [zone, setZone] = useState(zones(s.city)[0]),
+    [district, setDistrict] = useState(
+      s.city === cities[0] ? "Rangareddy" : "NTR",
+    ),
+    [town, setTown] = useState(
+      s.city === cities[0] ? "Hyderabad" : "Vijayawada",
+    ),
+    [pin, setPin] = useState(s.city === cities[0] ? "500081" : "520010"),
     [choice, select] = useState("Standard"),
     [date, day] = useState(today(1)),
     [slot, time] = useState(windows[0]),
@@ -137,6 +151,7 @@ export function Garden({
     [info, setInfo] = useState<Record<string, string>>({}),
     [segment, customer] = useState("Household"),
     [area, size] = useState(60);
+  const address = [zone, town.trim(), district.trim(), s.city, pin].join(", ");
   const specialist = [
     "Protected cultivation",
     "Hydroponics",
@@ -190,9 +205,57 @@ export function Garden({
       <div className="urban">
         <div className="guide">
           <img src={roof} alt="Gardener caring for terrace tomatoes" />
-          <div>
+          <form
+            className="gardenLocation"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (specialist)
+                book("Ticket", "Specialist referral", 0, "Requested", {
+                  details: space + " · " + address,
+                  date: today(),
+                });
+              else change(1);
+            }}
+          >
             {title}
             <div className="grid">
+              <Pick
+                label={tr("State", "రాష్ట్రం")}
+                list={cities}
+                value={s.city}
+                set={(city) => save({ city })}
+              />
+              <label>
+                {tr("District", "జిల్లా")}
+                <input
+                  required
+                  pattern=".*\S.*"
+                  value={district}
+                  onChange={(e) => setDistrict(e.target.value)}
+                />
+              </label>
+              <label>
+                {tr("City", "నగరం")}
+                <input
+                  required
+                  pattern=".*\S.*"
+                  value={town}
+                  onChange={(e) => setTown(e.target.value)}
+                />
+              </label>
+              <label>
+                {tr("PIN code", "పిన్ కోడ్")}
+                <input
+                  inputMode="numeric"
+                  autoComplete="postal-code"
+                  required
+                  pattern="[1-9][0-9]{5}"
+                  title="Enter a six-digit PIN code"
+                  maxLength={6}
+                  value={pin}
+                  onChange={(e) => setPin(e.target.value)}
+                />
+              </label>
               <Pick
                 label={tr("Garden type", "తోట రకం")}
                 list={spaces}
@@ -203,7 +266,16 @@ export function Garden({
                 label={tr("Neighbourhood", "ప్రాంతం")}
                 list={zones(s.city)}
                 value={zone}
-                set={setZone}
+                set={(z) => {
+                  setZone(z);
+                  setPin(
+                    z === "Madhapur"
+                      ? "500081"
+                      : z === "Kondapur"
+                        ? "500084"
+                        : "520010",
+                  );
+                }}
               />
             </div>
             {specialist ? (
@@ -213,16 +285,7 @@ export function Garden({
                   household visits. Ask for a feasibility review of space,
                   water, hygiene and training.
                 </p>
-                <button
-                  onClick={() =>
-                    book("Ticket", "Specialist referral", 0, "Requested", {
-                      details: space + " · " + zone,
-                      date: today(),
-                    })
-                  }
-                >
-                  Request specialist advice
-                </button>
+                <button type="submit">Request specialist advice</button>
               </>
             ) : (
               <>
@@ -237,12 +300,12 @@ export function Garden({
                   {rs(cost)} {monthly ? "/ month" : ""} · {o.visits}{" "}
                   {monthly ? "visits" : "visit"}
                 </h3>
-                <button onClick={() => change(1)}>
+                <button type="submit">
                   {tr("Continue", "కొనసాగించండి")} <ArrowRight size={16} />
                 </button>
               </>
             )}
-          </div>
+          </form>
         </div>
         {!specialist && (
           <>
@@ -281,7 +344,7 @@ export function Garden({
         <div>
           <h3>{space}</h3>
           <p>
-            <MapPin size={16} /> {zone}
+            <MapPin size={16} /> {address}
           </p>
           <p>
             <CalendarDays size={16} /> {o.name} · {o.visits} × 2 hours
@@ -394,7 +457,7 @@ export function Garden({
               if (!hold && !custom && !free.length) return;
               const details = [
                 segment,
-                zone,
+                address,
                 space,
                 area + " sq ft",
                 risk,
