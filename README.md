@@ -2,7 +2,7 @@
 
 Agri Workforce Ecosystem brings together farm workforce coordination, farm experiences, urban gardening, and learning resources for Telangana and Andhra Pradesh. The shop lists farm equipment and agricultural inputs. Agri Logistics is planned as a B2B service.
 
-[Visit the website](https://agriworkforceecosystem.vercel.app/)
+[Visit the live website](https://agriworkforceecosystem.vercel.app/)
 
 ## Local development
 
